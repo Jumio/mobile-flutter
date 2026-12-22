@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Jumio/mobile-sdk-ios.git",
       "state" : {
-        "revision" : "ebf88af63fb2b2f6ebc6b70128fb0a5bd63f556d",
-        "version" : "4.18.0"
+        "revision" : "a89aafae73da48f817143e3e6c4a8d429ad6d0c7",
+        "version" : "4.20.0"
       }
     }
   ],

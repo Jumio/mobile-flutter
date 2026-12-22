@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "mobile-sdk-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Jumio/mobile-sdk-ios.git",
+      "state" : {
+        "revision" : "a89aafae73da48f817143e3e6c4a8d429ad6d0c7",
+        "version" : "4.20.0"
+      }
+    }
+  ],
+  "version" : 2
+}

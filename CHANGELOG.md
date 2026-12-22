@@ -1,3 +1,8 @@
+## 4.20.0
+* Updated Jumio SDK Android and iOS to 4.20.0
+* Update dependencies to Flutter 3.50.3 and Dart 3.14.3
+* Removed CocoaPods support. The iOS integration uses Swift Package Manager only, because the Jumio CocoaPod is discontinued after 4.19.0
+
 ## 4.19.1
 * Updated Jumio SDK Android to 4.19.1
 

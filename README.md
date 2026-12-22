@@ -2,7 +2,7 @@
 
 Official Jumio Mobile SDK plugin for Flutter
 
-This plugin is compatible with version 4.19.1 of the Jumio Android SDK and 4.19.0 of the Jumio iOS SDK.
+This plugin is compatible with version 4.20.0 of the Jumio Android SDK and iOS SDK.
 If you have questions, please reach out to your Account Manager or contact [Jumio Support](#support).
 
 # Table of Contents
@@ -22,13 +22,12 @@ If you have questions, please reach out to your Account Manager or contact [Jumi
 - [FAQ](#faq)
    - [Face help animation breaks on Android](#face-help-animation-breaks-on-android)
    - [iOS Runs on Debug, Crashes on Release Build](#ios-runs-on-debug-crashes-on-release-build)
-   - [App Crash at Launch for iOS](#app-crash-at-launch-for-ios)
    - [iOS Localization](#ios-localization)
    - [Empty Country List for Android Release Build](#empty-country-list-for-android-release-build)
 - [Support](#support)
 
 ## Compatibility
-Compatibility has been tested with a Flutter version of 3.47.4 and Dart 3.13.3
+Compatibility has been tested with a Flutter version of 3.50.3 and Dart 3.14.3
 
 ## Setup
 Create Flutter project and add the Jumio Mobile SDK module to it.
@@ -44,7 +43,7 @@ dependencies:
   flutter:
     sdk: flutter
 
-  jumio_mobile_sdk_flutter: ^4.19.1
+  jumio_mobile_sdk_flutter: ^4.20.0
 ```
 
 And install the dependency:
@@ -52,7 +51,12 @@ And install the dependency:
 ```sh
 cd MyProject
 flutter pub get
-cd ios && pod install
+```
+
+The iOS integration uses Swift Package Manager. CocoaPods is no longer supported, because the Jumio CocoaPod is discontinued after version 4.19.0. Make sure Swift Package Manager is enabled for Flutter:
+
+```sh
+flutter config --enable-swift-package-manager
 ```
 
 ## Integration
@@ -60,7 +64,8 @@ cd ios && pod install
 ### iOS
 
 1. Add the "**NSCameraUsageDescription**"-key to your Info.plist file.    
-2. Your app's deployment target must be at least iOS 15.0
+2. Add the "**NSLocationWhenInUseUsageDescription**"-key with a meaningful description to your Info.plist file. It is used if the Geo Location Collection Policy of your workflow requires the user's location.
+3. Your app's deployment target must be at least iOS 15.0
 
 #### NFC
 
@@ -72,7 +77,7 @@ Check out the [Digital Identity setup guide](https://github.com/Jumio/mobile-sdk
 
 #### Device Risk
 
-To include Jumio's Device Risk functionality, you need to add `pod Jumio/DeviceRisk` to your Podfile.
+Device Risk is no longer added through a pod or package. It is now set up through the Jumio API together with the Iovation SDK. Please follow the [Risk Signal: Device Risk](https://github.com/Jumio/mobile-sdk-ios/blob/master/docs/integration_guide.md#risk-signal-device-risk) section of the iOS integration guide.
 
 ### Android
 __AndroidManifest__    
@@ -95,6 +100,15 @@ android {
   buildToolsVersion "37.0.0"
   ...
 }
+```
+
+__Location permissions__   
+If the Geo Location Collection Policy of your workflow requires the user's location, add the following permissions to your `AndroidManifest.xml`. The Default UI also needs `android.permission.USE_LOCATION_BUTTON`, which the SDK does not declare for you.
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.USE_LOCATION_BUTTON" />
 ```
 
 __Enable MultiDex__   
@@ -157,7 +171,7 @@ Jumio.init("AUTHORIZATION_TOKEN", "DATACENTER");
 ```
 
 Datacenter can either be **US**, **EU** or **SG**.      
-For more information about how to obtain an `AUTHORIZATION_TOKEN`, please refer to our [API Guide](https://jumio.github.io/kyx/integration-guide.html).
+For more information about how to obtain an `AUTHORIZATION_TOKEN`, please refer to our [API Guide](https://documentation.jumio.ai/docs/developer-resources/API/CreateUpdateAccounts/creating-and-updating-accounts).
 
 3. As soon as the SDK is initialized, the SDK is started by the following call.
 
@@ -227,6 +241,8 @@ You can pass the following customization options at [`Jumio.start`](example/lib/
 | scanViewTooltipBackground                       |
 | scanViewForeground                              |
 | scanViewShutter                                 |
+| scanViewLoadingbarForeground                    |
+| scanViewLoadingbarBackground                    |
 | searchBubbleBackground                          |
 | searchBubbleForeground                          |
 | searchBubbleOutline                             |
@@ -274,10 +290,10 @@ Jumio.start({
 ```
 
 ## Configuration
-For more information about how to set specific SDK parameters (callbackUrl, userReference, country, ...), please refer to our [API Guide](https://jumio.github.io/kyx/integration-guide.html#request-body).
+For more information about how to set specific SDK parameters (callbackUrl, userReference, country, ...), please refer to our [API Guide](https://documentation.jumio.ai/docs/developer-resources/API/CreateUpdateAccounts/creating-and-updating-accounts).
 
 ## Callbacks
-In oder to get information about result fields, Retrieval API, Delete API, global settings and more, please read our [page with server related information](https://jumio.github.io/kyx/integration-guide.html#callback).
+In oder to get information about result fields, Retrieval API, Delete API, global settings and more, please read our [page with server related information](https://documentation.jumio.ai/docs/developer-resources/callback).
 
 ## Result Objects
 JumioSDK will return `EventResult` in case of a successfully completed workflow and `EventError` in case of error. `EventError` includes an error code and an error message.
@@ -368,41 +384,10 @@ Alternatively, it is also possible to set the key `manageAppVersionAndBuildNumbe
 <false/>
 ```
 
-### App Crash at Launch for iOS
-If iOS application crashes immediately after launch and without additional information, but works fine for Android, please make sure the following lines have been added to your `Podfile`:
-
-```
-post_install do |installer|
-    installer.pods_project.targets.each do |target|
-      target.build_configurations.each do |config|
-        config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
-      end
-    end
-end
-```
-
-If you are working with Xcode 15 and above, please make sure the following lines have been added to your `Podfile`:
-
-```
-post_install do |installer|
-    installer.pods_project.targets.each do |target|
-      target.build_configurations.each do |config|
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
-    end
-  end
-end
-```
-
-Please refer to [iOS guide](https://github.com/Jumio/mobile-sdk-ios#via-cocoapods) for more details.
-
 ### iOS Localization
-After installing Cocoapods, please localize your iOS application using the languages provided at the following path:   
-`ios -> Pods -> Jumio -> Localization -> xx.lproj`
+The SDK strings come with the `JumioLocalization` Swift package product, so there is nothing to copy into your project. Add the languages your app supports under the `CFBundleLocalizations` key in your `Info.plist`.
 
-![Localization](images/Flutter_localization.gif)
-
-Make sure your `podfile` is up to date and that new pod versions are installed properly so your `Localizable` files include new strings.
-For more information, please refer to our [Changelog](https://github.com/Jumio/mobile-sdk-ios/blob/master/docs/changelog.md) and [Transition Guide](https://github.com/Jumio/mobile-sdk-ios/blob/master/docs/transition_guide.md).
+To adapt texts or add a language, add a `Localizable-Jumio.strings` file to your app and mark it as localizable. Make sure its content is up to date after an SDK update. For more information, please refer to our [Changelog](https://github.com/Jumio/mobile-sdk-ios/blob/master/docs/changelog.md) and [Transition Guide](https://github.com/Jumio/mobile-sdk-ios/blob/master/docs/transition_guide.md).
 
 ### Empty Country List for Android Release Build
 If country list is empty for the Android release build, please make sure your app has the proper internet permissions. Without a working network connection, countries won't load in and the list will stay empty.

@@ -17,7 +17,7 @@ let package = Package(
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
         .package(
             url: "https://github.com/Jumio/mobile-sdk-ios.git",
-            from: "4.19.0"
+            from: "4.20.0"
         )
     ],
     targets: [
